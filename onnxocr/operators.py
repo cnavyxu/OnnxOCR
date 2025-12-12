@@ -185,3 +185,47 @@ class KeepKeys(object):
         for key in self.keep_keys:
             data_list.append(data[key])
         return data_list
+
+
+class ResizeTableImage(object):
+    def __init__(self, max_len=488, **kwargs):
+        self.max_len = max_len
+
+    def __call__(self, data):
+        img = data['image']
+        src_h, src_w, _ = img.shape
+        img_h, img_w = self.max_len, self.max_len
+        img = cv2.resize(img, (img_w, img_h))
+        data['image'] = img
+        return data
+
+
+class PLResize(object):
+    def __init__(self, limit_side_len=800, resize_type=0, **kwargs):
+        self.limit_side_len = limit_side_len
+        self.resize_type = resize_type
+
+    def __call__(self, data):
+        img = data['image']
+        src_h, src_w, _ = img.shape
+        if self.resize_type == 0:
+            # simple resize
+            # Picodet default input shape is 800x608
+            img = cv2.resize(img, (800, 608))
+        else:
+            # keep ratio
+            ratio = float(self.limit_side_len) / max(src_h, src_w)
+            resize_h = int(src_h * ratio)
+            resize_w = int(src_w * ratio)
+            img = cv2.resize(img, (resize_w, resize_h))
+            # padding to multiple of 32
+            img = self.image_padding(img)
+            
+        data['image'] = img
+        return data
+
+    def image_padding(self, im, value=0):
+        h, w, c = im.shape
+        im_pad = np.zeros((max(32, h), max(32, w), c), np.uint8) + value
+        im_pad[:h, :w, :] = im
+        return im_pad

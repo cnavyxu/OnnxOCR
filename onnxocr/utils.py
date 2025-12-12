@@ -353,6 +353,18 @@ def infer_args():
     parser.add_argument("--cls_batch_num", type=int, default=6)
     parser.add_argument("--cls_thresh", type=float, default=0.9)
 
+    # params for layout
+    parser.add_argument("--layout_model_dir", type=str, default=str(module_dir / "models/ppstructure/layout/layout.onnx"))
+    parser.add_argument("--layout_dict_path", type=str, default=str(module_dir / "models/ppstructure/layout/layout_dict.txt"))
+    parser.add_argument("--layout_score_threshold", type=float, default=0.5)
+    parser.add_argument("--layout_nms_threshold", type=float, default=0.5)
+    
+    # params for table
+    parser.add_argument("--table_model_dir", type=str, default=str(module_dir / "models/ppstructure/table/table.onnx"))
+    parser.add_argument("--table_char_dict_path", type=str, default=str(module_dir / "models/ppstructure/table/table_structure_dict.txt"))
+    parser.add_argument("--table_max_len", type=int, default=488)
+    parser.add_argument("--merge_no_span_structure", type=str2bool, default=True)
+
     parser.add_argument("--enable_mkldnn", type=str2bool, default=False)
     parser.add_argument("--cpu_threads", type=int, default=10)
     parser.add_argument("--use_pdserving", type=str2bool, default=False)
